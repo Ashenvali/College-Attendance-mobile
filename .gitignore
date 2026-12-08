@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+apps/mobile/.env
+apps/mobile/.env.*
+!apps/mobile/.env.example
+node_modules/
+dist/
+coverage/
+.expo/
+*.log
