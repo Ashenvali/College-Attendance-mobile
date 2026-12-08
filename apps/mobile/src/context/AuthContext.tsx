@@ -12,6 +12,7 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  resetPassword: (identifier: string) => Promise<void>;
 };
 const TOKEN_KEY = 'bitsknl.session.jwt';
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -70,7 +71,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await SecureStore.setItemAsync(TOKEN_KEY, result.token, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK });
   }, []);
 
-  const value = useMemo(() => ({ user, profile, loading, signIn, signOut, refreshProfile, changePassword }), [user, profile, loading, signIn, signOut, refreshProfile, changePassword]);
+  const resetPassword = useCallback(async (identifier: string) => {
+    await request<void>('/auth/reset-password', { method: 'POST', body: JSON.stringify({ identifier: identifier.trim() }) });
+  }, []);
+
+  const value = useMemo(() => ({ user, profile, loading, signIn, signOut, refreshProfile, changePassword, resetPassword }), [user, profile, loading, signIn, signOut, refreshProfile, changePassword, resetPassword]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
